@@ -42,9 +42,9 @@ const LandingPage = () => {
     <div className="min-h-screen bg-white selection:bg-black selection:text-white">
       <Header />
       
-      <main className="pt-[114px]">
+      <main className="pt-[140px] md:pt-[150px]">
         {/* Hero Section with Cinematic Background */}
-        <section className="relative min-h-[calc(100vh-114px)] flex flex-col items-center justify-center overflow-hidden py-10 px-4">
+        <section className="relative min-h-[calc(100vh-140px)] md:min-h-[calc(100vh-150px)] flex flex-col items-center justify-center overflow-hidden py-10 px-4">
           <VideoBackground />
           
           <div className="relative z-20 flex flex-col items-center w-full max-w-5xl">
@@ -130,6 +130,13 @@ const LandingPage = () => {
               </div>
             </div>
           </div>
+          
+          {/* Footer */}
+          <footer className="absolute bottom-4 left-0 right-0 text-center z-20 pointer-events-none w-full">
+            <p className="text-[10px] md:text-xs uppercase tracking-widest text-white/40 font-medium">
+              Designed by <span className="font-bold text-white/70">Dominion Softwares</span> <span className="mx-2 opacity-50">|</span> Tel: 0740881485
+            </p>
+          </footer>
         </section>
 
       {/* Custom Styles for the scroll line animation */}

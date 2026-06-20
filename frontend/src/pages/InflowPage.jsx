@@ -107,8 +107,8 @@ const InflowPage = () => {
             </div>
             
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[10px] uppercase tracking-[0.1em] font-bold text-slate-500 mb-2">Quantity</label>
+              <div className="mb-6">
+                <label className="block text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-2">Quantity (How Many)</label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
                     <Package size={16} />
