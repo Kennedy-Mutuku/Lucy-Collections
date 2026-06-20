@@ -26,16 +26,13 @@
     letter-spacing: -0.01em;
   }
 
-  h1, h2, h3, .serif-font {
+  .serif-font {
     font-family: var(--font-serif);
   }
 }
 
 @layer utilities {
-  .tracking-demure {
-    letter-spacing: 0.2em;
-  }
-  
+
   .glass-dark {
     background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(8px);
@@ -71,7 +68,7 @@
   }
 
   .btn-minimal {
-    @apply px-8 py-3 font-bold uppercase tracking-demure text-sm transition-all duration-500 border border-black;
+    @apply px-8 py-3 font-bold uppercase tracking-[0.2em] text-sm transition-all duration-500 border border-black;
   }
 
   .btn-minimal-black {

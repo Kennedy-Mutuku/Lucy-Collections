@@ -1,11 +1,42 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShoppingBag, Scissors, BarChart3, ChevronRight, ArrowRight } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Activity, Package, TrendingUp, TrendingDown } from 'lucide-react';
 import Header from '../components/Header';
 import VideoBackground from '../components/VideoBackground';
 
 const LandingPage = () => {
   const navigate = useNavigate();
+
+  // State for data
+  const [stock, setStock] = useState([]);
+  const [sales, setSales] = useState([]);
+
+  // State for dates
+  const today = new Date().toISOString().split('T')[0];
+  
+  // Default fromDate to the 1st of the current month
+  const firstDayOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+  
+  const [fromDate, setFromDate] = useState(firstDayOfMonth);
+  const [toDate, setToDate] = useState(today);
+
+  // Load data on mount
+  useEffect(() => {
+    const savedStock = localStorage.getItem('lucy_stock');
+    if (savedStock) setStock(JSON.parse(savedStock));
+    
+    const savedSales = localStorage.getItem('lucy_sales');
+    if (savedSales) setSales(JSON.parse(savedSales));
+  }, []);
+
+  // Filter Logic
+  const filteredStock = stock.filter(item => item.date >= fromDate && item.date <= toDate);
+  const filteredSales = sales.filter(sale => sale.date >= fromDate && sale.date <= toDate);
+
+  // Calculations
+  const stockInValue = filteredStock.reduce((sum, item) => sum + (item.quantity * (item.buyingPrice || 0)), 0);
+  const stockOutRevenue = filteredSales.reduce((sum, sale) => sum + (sale.soldPrice || 0), 0);
+  const totalProfit = filteredSales.reduce((sum, sale) => sum + (sale.profit || 0), 0);
 
   return (
     <div className="min-h-screen bg-white selection:bg-black selection:text-white">
@@ -13,131 +44,93 @@ const LandingPage = () => {
       
       <main className="pt-[114px]">
         {/* Hero Section with Cinematic Background */}
-        <section className="relative h-[calc(100vh-114px)] flex items-center justify-center overflow-hidden">
+        <section className="relative min-h-[calc(100vh-114px)] flex flex-col items-center justify-center overflow-hidden py-10 px-4">
           <VideoBackground />
-        </section>
+          
+          <div className="relative z-20 flex flex-col items-center w-full max-w-5xl">
+            
+            {/* Centered Action Buttons */}
+            <div className="flex flex-col md:flex-row items-center gap-6 md:gap-10 w-full justify-center mb-8">
+              
+              {/* INFLOW Button */}
+              <button 
+                onClick={() => navigate('/inflow')}
+                className="group w-full md:w-auto flex items-center justify-center gap-4 px-12 py-5 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white transition-all duration-300 shadow-[0_8px_30px_rgba(244,63,94,0.4)] hover:shadow-[0_8px_40px_rgba(244,63,94,0.6)] hover:-translate-y-1 rounded-sm"
+              >
+                <span className="text-xs md:text-sm font-black uppercase tracking-[0.4em]">Inflow</span>
+                <ArrowDownLeft size={20} className="opacity-80 group-hover:opacity-100 group-hover:-translate-x-1 group-hover:translate-y-1 transition-all duration-300" strokeWidth={2.5} />
+              </button>
 
-      {/* Core Pillars Section - Minimal & Demure */}
-      <section className="py-32 px-6 md:px-12 bg-[#FBFBFB]">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-24 items-end mb-32">
-            <div>
-              <p className="text-black/40 text-[10px] uppercase tracking-[0.4em] font-black mb-6">Our Services</p>
-              <h2 className="text-5xl md:text-7xl serif-font leading-tight tracking-tight">
-                Mindful Design. <br />
-                <span className="italic">Mindful Management.</span>
-              </h2>
+              {/* OUTFLOW Button */}
+              <button 
+                onClick={() => navigate('/outflow')}
+                className="group w-full md:w-auto flex items-center justify-center gap-4 px-12 py-5 bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-400 hover:to-fuchsia-400 text-white transition-all duration-300 shadow-[0_8px_30px_rgba(168,85,247,0.4)] hover:shadow-[0_8px_40px_rgba(168,85,247,0.6)] hover:-translate-y-1 rounded-sm"
+              >
+                <span className="text-xs md:text-sm font-black uppercase tracking-[0.4em]">Outflow</span>
+                <ArrowUpRight size={20} className="opacity-80 group-hover:opacity-100 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300" strokeWidth={2.5} />
+              </button>
+              
             </div>
-            <p className="text-black/60 text-lg font-light leading-relaxed mb-4">
-              We believe that professional management should feel as refined as the garments you create. Our system integrates seamlessly into your boutique's workflow.
-            </p>
-          </div>
 
-          <div className="grid md:grid-cols-3 gap-0 border-t border-black/10">
-            {[
-              { 
-                icon: <ShoppingBag size={24} strokeWidth={1} />, 
-                title: 'Intelligent POS', 
-                desc: 'Record sales with a minimalist interface that tracks stock and profit automatically.' 
-              },
-              { 
-                icon: <Scissors size={24} strokeWidth={1} />, 
-                title: 'Bespoke Tailoring', 
-                desc: 'Manage custom orders, measurements, and design notes with absolute clarity.' 
-              },
-              { 
-                icon: <BarChart3 size={24} strokeWidth={1} />, 
-                title: 'Refined Analytics', 
-                desc: 'Visual business insights that tell your story through elegant data visualization.' 
-              }
-            ].map((feature, i) => (
-              <div key={i} className={`p-12 border-black/10 ${i !== 2 ? 'md:border-r' : ''} group hover:bg-white transition-colors duration-500`}>
-                <div className="mb-10 text-black/40 group-hover:text-black transition-colors duration-500">
-                  {feature.icon}
+            {/* Dashboard Container - Thin & Subtle */}
+            <div className="w-full max-w-4xl glass-dark rounded-sm p-3 md:p-4 shadow-lg border border-white/5 backdrop-blur-md bg-black/30">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                
+                {/* Date Filters */}
+                <div className="flex items-center gap-2 w-full md:w-auto bg-white/5 p-1.5 rounded-sm border border-white/5">
+                  <div className="flex items-center px-2">
+                    <span className="text-[9px] uppercase font-bold text-slate-400 mr-2 tracking-widest">From</span>
+                    <input 
+                      type="date" 
+                      value={fromDate}
+                      onChange={(e) => setFromDate(e.target.value)}
+                      className="bg-transparent text-white text-xs font-medium focus:outline-none w-[105px]"
+                    />
+                  </div>
+                  <div className="w-px h-4 bg-white/10"></div>
+                  <div className="flex items-center px-2">
+                    <span className="text-[9px] uppercase font-bold text-slate-400 mr-2 tracking-widest">To</span>
+                    <input 
+                      type="date" 
+                      value={toDate}
+                      onChange={(e) => setToDate(e.target.value)}
+                      className="bg-transparent text-white text-xs font-medium focus:outline-none w-[105px]"
+                    />
+                  </div>
                 </div>
-                <h3 className="text-2xl serif-font mb-6">{feature.title}</h3>
-                <p className="text-black/50 font-light leading-relaxed text-sm mb-8">{feature.desc}</p>
-                <a href="#" className="inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] font-black group-hover:gap-5 transition-all">
-                  Explore <ArrowRight size={12} />
-                </a>
+
+                {/* Metrics Grid */}
+                <div className="flex flex-row items-center justify-between md:justify-end gap-4 md:gap-8 w-full md:w-auto mt-2 md:mt-0 px-2 md:px-0">
+                  
+                  {/* Stock In */}
+                  <div className="flex flex-col items-start">
+                    <h3 className="text-[8px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-0.5">Stock In (Cost)</h3>
+                    <p className="text-sm md:text-base font-black text-white">Ksh {stockInValue.toLocaleString()}</p>
+                  </div>
+
+                  <div className="w-px h-6 bg-white/10 hidden sm:block"></div>
+
+                  {/* Stock Out */}
+                  <div className="flex flex-col items-start">
+                    <h3 className="text-[8px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-0.5">Stock Out (Rev)</h3>
+                    <p className="text-sm md:text-base font-black text-white">Ksh {stockOutRevenue.toLocaleString()}</p>
+                  </div>
+
+                  <div className="w-px h-6 bg-white/10 hidden sm:block"></div>
+
+                  {/* Profit/Loss */}
+                  <div className="flex flex-col items-start">
+                    <h3 className="text-[8px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-0.5">Profit / Loss</h3>
+                    <p className={`text-sm md:text-base font-black ${totalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      {totalProfit >= 0 ? '+' : '-'}Ksh {Math.abs(totalProfit || 0).toLocaleString()}
+                    </p>
+                  </div>
+
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Call to Action - Large & Immersive */}
-      <section className="py-40 px-6 md:px-12 bg-black text-white overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-1/2 h-full opacity-20 pointer-events-none grayscale">
-           {/* This would be a place for a subtle high-fashion image if needed */}
-        </div>
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="max-w-3xl">
-            <h2 className="text-6xl md:text-8xl serif-font italic leading-none mb-12">
-              Ready to <span className="not-italic font-black uppercase">Modernize?</span>
-            </h2>
-            <p className="text-white/60 text-xl font-light mb-12 leading-relaxed">
-              Join the elite boutiques using Nyakoe to manage their legacy with precision and style.
-            </p>
-            <div className="flex flex-wrap gap-8">
-              <button 
-                onClick={() => navigate('/login?role=admin')}
-                className="btn-minimal btn-minimal-white"
-              >
-                Admin Portal
-              </button>
-              <button 
-                onClick={() => navigate('/login?role=attendant')}
-                className="btn-minimal border-white text-white hover:bg-white hover:text-black"
-              >
-                Staff Access
-              </button>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Footer - The Final Demure Touch */}
-      <footer className="py-20 px-6 md:px-12 bg-white">
-        <div className="max-w-[1600px] mx-auto">
-          <div className="grid md:grid-cols-4 gap-16 mb-20">
-            <div className="col-span-2">
-              <span className="text-3xl font-black tracking-tighter mb-8 block">
-                NYAKOE <span className="font-light italic serif-font">Boutique</span>
-              </span>
-              <p className="text-black/40 text-sm max-w-sm leading-relaxed">
-                Elevating boutique operations through mindful technology and professional design.
-              </p>
-            </div>
-            <div>
-              <h4 className="text-[10px] uppercase tracking-[0.3em] font-black mb-8">Navigation</h4>
-              <ul className="space-y-4">
-                {['About Us', 'Services', 'Pricing', 'Contact'].map(link => (
-                  <li key={link}><a href="#" className="text-sm text-black/60 hover:text-black transition-colors">{link}</a></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-[10px] uppercase tracking-[0.3em] font-black mb-8">Portal Access</h4>
-              <ul className="space-y-4">
-                <li><a href="#" className="text-sm text-black/60 hover:text-black transition-colors">Admin Login</a></li>
-                <li><a href="#" className="text-sm text-black/60 hover:text-black transition-colors">Staff Terminal</a></li>
-                <li><a href="#" className="text-sm text-black/60 hover:text-black transition-colors">Security Overview</a></li>
-              </ul>
-            </div>
-          </div>
-          <div className="pt-12 border-t border-black/5 flex flex-col md:flex-row justify-between items-center gap-6">
-            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-black/30">
-              © 2026 NYAKOE BOUTIQUE. ALL RIGHTS RESERVED.
-            </p>
-            <div className="flex gap-8">
-              {['Privacy', 'Terms', 'Instagram', 'Twitter'].map(link => (
-                <a key={link} href="#" className="text-[10px] uppercase tracking-[0.2em] font-black hover:text-black/40 transition-colors">{link}</a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </footer>
+        </section>
 
       {/* Custom Styles for the scroll line animation */}
       <style dangerouslySetInnerHTML={{ __html: `
